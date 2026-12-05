@@ -390,3 +390,48 @@
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document !== "undefined") init();
 })();
+
+/* Fondo "Minimal": mismo shader de cintas de neón de la app (AGSL), traducido a WebGL. Cubre toda la página. */
+(function(){
+  const root=document.documentElement;
+  const fallo=()=>root.classList.add('sin-gl');
+  try{
+    const c=document.createElement('canvas');c.id='fondo-gl';c.setAttribute('aria-hidden','true');
+    const gl=c.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});
+    if(!gl){fallo();return;}
+    const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    const fs=`precision highp float;
+uniform vec2 resolution;uniform float time;uniform vec3 colorA;uniform vec3 colorB;
+void main(){
+  vec2 uv=gl_FragCoord.xy/resolution; uv.y=1.0-uv.y;
+  float asp=resolution.x/resolution.y;
+  float x=uv.x*asp; float y=uv.y; float t=time;
+  float warp=0.22*sin(x*2.6+t*0.55)+0.09*sin(x*5.3-t*0.8+y*3.0)+0.05*sin(y*6.0+t*0.4);
+  float d=(y*1.15+x*0.55+warp)*3.0-t*0.18;
+  float f=fract(d); float edge=min(f,1.0-f);
+  float glow=exp(-edge*26.0); float core=exp(-edge*edge*5200.0);
+  float k=clamp(uv.y*0.8+0.2*sin(d*0.7),0.0,1.0);
+  vec3 base=mix(colorB,colorA,k);
+  vec3 col=base*(0.16*(1.0-f)+0.50*glow)+mix(base,vec3(1.0),0.45)*core*0.65;
+  gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
+}`;
+    const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error('link');
+    gl.useProgram(pr);
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    const uR=gl.getUniformLocation(pr,'resolution'),uT=gl.getUniformLocation(pr,'time'),uA=gl.getUniformLocation(pr,'colorA'),uB=gl.getUniformLocation(pr,'colorB');
+    gl.uniform3f(uA,0.66,0.33,0.97);gl.uniform3f(uB,0.30,0.08,0.55);
+    const ajustar=()=>{const e=0.5;c.width=Math.max(2,Math.round(innerWidth*e));c.height=Math.max(2,Math.round(innerHeight*e));gl.viewport(0,0,c.width,c.height);gl.uniform2f(uR,c.width,c.height);};
+    ajustar();addEventListener('resize',()=>{ajustar();dibujar(ultimo);});
+    let ultimo=0;
+    const dibujar=(ms)=>{ultimo=ms;gl.uniform1f(uT,ms/1000*1.6+20);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);};
+    document.body.prepend(c);
+    const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const bucle=(ms)=>{dibujar(ms);if(!quieto&&!document.hidden)requestAnimationFrame(bucle);};
+    requestAnimationFrame(bucle);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!quieto)requestAnimationFrame(bucle);});
+  }catch(e){fallo();}
+})();
