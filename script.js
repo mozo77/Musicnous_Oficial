@@ -299,6 +299,18 @@
       });
     }
 
+    // Botón "Descargar" de la barra de arriba: si la versión ya está publicada la descarga igual que el de abajo;
+    // si no, deja que el enlace lleve a la sección de descarga.
+    const navDownload = $("nav-download");
+    if (navDownload) {
+      navDownload.addEventListener("click", function (event) {
+        if (state.release && state.release.state === "available") {
+          event.preventDefault();
+          startDownload(false);
+        }
+      });
+    }
+
     if (el.secureButton) {
       el.secureButton.addEventListener("click", function () {
         if (state.secured) return;
