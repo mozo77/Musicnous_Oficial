@@ -167,6 +167,13 @@
       const available = rel.state === "available";
       const launched = state.launched;
 
+      // Textos de la tarjeta: antes del lanzamiento "próxima forma…"; con la versión publicada, invitación a descargar.
+      const titulo = $("download-title"), bajada = $("download-lead");
+      if (titulo) titulo.innerHTML = available ? "Descarga " + BRAND + "<br>y escucha a tu manera." : "Tu próxima forma<br>de escuchar música.";
+      if (bajada) bajada.innerHTML = available
+        ? "La versión oficial para Android, sin anuncios, ya está lista para instalar."
+        : BRAND + " prepara su lanzamiento para Android. Vuelve pronto para descargar la versión oficial.";
+
       if (el.eyebrow) el.eyebrow.textContent = available ? "YA DISPONIBLE" : launched ? "LANZAMIENTO OFICIAL" : "PRÓXIMAMENTE";
       if (el.countdown) el.countdown.hidden = available || !Number.isFinite(launchTime);
       if (el.note) el.note.hidden = available || launched;
