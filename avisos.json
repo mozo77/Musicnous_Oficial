@@ -1,6 +1,12 @@
 {
   "avisos": [
     {
+      "id": 2,
+      "fecha": "2026-12-26",
+      "es": "musicnous canbio al 100%",
+      "min_code": 262
+    },
+    {
       "id": 1,
       "fecha": "2026-11-01",
       "es": "Corregí el error 502 al buscar letras.",

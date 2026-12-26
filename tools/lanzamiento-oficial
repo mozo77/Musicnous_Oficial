@@ -93,18 +93,24 @@ validar_zip() {
   else [ "$(head -c2 "$1")" = "PK" ] || die "El archivo no parece un APK (no empieza con la firma ZIP): $1"; fi
 }
 
-leer_metadata() {  # $1 = apk → PKG VNAME VCODE DEBUGGABLE META_OK
-  PKG=""; VNAME=""; VCODE=""; DEBUGGABLE="no"; META_OK="no"
-  local cmd="" out
-  if tiene aapt; then cmd=aapt; elif tiene aapt2; then cmd=aapt2; fi
-  [ -n "$cmd" ] || return 0
-  if out=$("$cmd" dump badging "$1" 2>/dev/null) && [ -n "$out" ]; then
-    META_OK="si"
-    PKG=$(printf '%s\n' "$out"    | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1)
-    VCODE=$(printf '%s\n' "$out"  | sed -n "s/^package:.* versionCode='\([^']*\)'.*/\1/p" | head -1)
-    VNAME=$(printf '%s\n' "$out"  | sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p" | head -1)
-    printf '%s\n' "$out" | grep -q '^application-debuggable' && DEBUGGABLE="si"
-  fi
+leer_metadata() {  # $1 = apk → PKG VNAME VCODE DEBUGGABLE META_OK META_ERR
+  PKG=""; VNAME=""; VCODE=""; DEBUGGABLE="no"; META_OK="no"; META_ERR=""
+  local cmd out
+  # aapt2 lee mejor los APK modernos; si no está o no puede, se prueba con aapt. Basta con que imprima la línea «package:».
+  for cmd in aapt2 aapt; do
+    tiene "$cmd" || continue
+    out=$("$cmd" dump badging "$1" 2>/dev/null || true)
+    if printf '%s\n' "$out" | grep -q '^package:'; then
+      META_OK="si"
+      PKG=$(printf '%s\n' "$out"    | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1)
+      VCODE=$(printf '%s\n' "$out"  | sed -n "s/^package:.* versionCode='\([^']*\)'.*/\1/p" | head -1)
+      VNAME=$(printf '%s\n' "$out"  | sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p" | head -1)
+      printf '%s\n' "$out" | grep -q '^application-debuggable' && DEBUGGABLE="si"
+      return 0
+    fi
+    META_ERR="$cmd no pudo leer este APK"
+  done
+  return 0
 }
 
 leer_firma() {  # $1 = apk → FIRMA (valida|invalida|no-comprobada) FIRMANTE FIRMA_SHA FIRMA_DEBUG
@@ -204,7 +210,7 @@ clasificar() {
     ESTADO="no"; RAZON="firmada con otra clave"; return
   fi
   local av=""
-  [ "$META_OK" = "si" ] || av="versión no leída (falta aapt)"
+  [ "$META_OK" = "si" ] || av="versión no leída (aapt/aapt2 no pudieron leer el APK)"
   [ "$FIRMA" != "no-comprobada" ] || av="firma sin comprobar (falta apksigner)"
   if [ "$FIRMA" = "valida" ] && [ -z "$FIRMA_SHA" ]; then av="certificado ilegible"; fi
   if [ -n "$av" ]; then ESTADO="aviso"; RAZON="$av"; fi
@@ -433,7 +439,11 @@ cmd_publicar() {
   leer_metadata "$APK_PATH"; leer_firma "$APK_PATH"
   local SIN_VERIFICAR=""
   if [ "$META_OK" != "si" ]; then
-    [ -n "$VERSION_MANUAL" ] || die "No pude leer la versión del APK (falta aapt: pkg install aapt). Si aun así quieres continuar, indica la versión: --version X.Y.Z"
+    if tiene aapt || tiene aapt2; then
+      [ -n "$VERSION_MANUAL" ] || die "${META_ERR:-aapt no pudo leer este APK}. Instala aapt2 con: pkg install aapt2   (y vuelve a intentarlo). Si aun así quieres continuar, indica la versión: --version X.Y.Z"
+    else
+      [ -n "$VERSION_MANUAL" ] || die "No pude leer la versión del APK (falta aapt: pkg install aapt aapt2). Si aun así quieres continuar, indica la versión: --version X.Y.Z"
+    fi
     VNAME="$VERSION_MANUAL"; VCODE="0"; SIN_VERIFICAR="${SIN_VERIFICAR} VERSION"
     aviso "Versión indicada a mano ($VNAME): no verificada contra el APK."
   fi
