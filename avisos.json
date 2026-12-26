@@ -1,6 +1,11 @@
 {
   "avisos": [
     {
+      "id": 3,
+      "fecha": "2026-12-26",
+      "es": "se viene una gran actualizacion.. ¡Espero que esten listos/as"
+    },
+    {
       "id": 2,
       "fecha": "2026-12-26",
       "es": "musicnous canbio al 100%",
