@@ -1,6 +1,12 @@
 {
   "avisos": [
     {
+      "id": 4,
+      "fecha": "2026-12-31",
+      "es": "¡Hoy es el gran dia! ¿Estan listos?",
+      "min_code": 116
+    },
+    {
       "id": 3,
       "fecha": "2026-12-26",
       "es": "Se viene una gran actualización... ¡Espero que estén listos y listas!"
