@@ -1,6 +1,11 @@
 {
   "avisos": [
     {
+      "id": 6,
+      "fecha": "2026-12-31",
+      "es": "¿Estan listos?"
+    },
+    {
       "id": 5,
       "fecha": "2026-12-31",
       "es": "¡pronto sera el cambio!"
