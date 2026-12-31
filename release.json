@@ -1,14 +1,14 @@
 {
   "schema": 1,
   "status": "available",
-  "version": "2.7.0",
-  "version_code": 116,
+  "version": "2.50.116",
+  "version_code": 318,
   "package": "io.github.jmoxs77.musicnous",
-  "tag": "v2.7.0",
-  "apk_name": "MusicNous-2.7.0.apk",
-  "apk_url": "https://github.com/mozo77/Musicnous_Oficial/releases/download/v2.7.0/MusicNous-2.7.0.apk",
-  "release_url": "https://github.com/mozo77/Musicnous_Oficial/releases/tag/v2.7.0",
-  "size_bytes": 102061069,
-  "sha256": "277dbb19eda0d1cc4d3266dbf980cf6819b022ce4f913d55b4cfef3cc1446809",
-  "published_at": "2026-11-10T22:53:18Z"
+  "tag": "v2.50.116",
+  "apk_name": "MusicNous-2.50.116.apk",
+  "apk_url": "https://github.com/mozo77/Musicnous_Oficial/releases/download/v2.50.116/MusicNous-2.50.116.apk",
+  "release_url": "https://github.com/mozo77/Musicnous_Oficial/releases/tag/v2.50.116",
+  "size_bytes": 107193526,
+  "sha256": "ff7360e3c6198052ad5fcb829005173cfe9a945b6378729c089ba65feb372425",
+  "published_at": "2026-12-31T19:39:38Z"
 }
