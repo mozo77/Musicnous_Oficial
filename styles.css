@@ -110,3 +110,9 @@ body:before{display:none}
 @media(max-width:700px){.hero2{padding-top:8px}.menu-toggle,.main-nav{display:none!important}.site-header{height:auto;padding:14px 0}}
 @media(max-width:520px){.site-header{gap:6px;flex-wrap:nowrap}.brand{font-size:15px;gap:5px;min-width:0}.brand-logo{height:30px}.brand small{display:block;font-size:6px;letter-spacing:1.5px;margin-top:3px}.hbtn{padding:8px 9px;font-size:11px}.hbtn-gh{gap:5px}.hbtn-gh svg{width:15px;height:15px}.header-actions{gap:4px}}
 @media(max-width:380px){.brand-logo{height:26px}.brand{font-size:14px}.hbtn{padding:7px 7px;font-size:10.5px}}
+
+/* Tarjeta de descarga con la versión publicada: dos líneas decorativas arriba, sin texto ni punto */
+.download-card .eyebrow.eyebrow-lineas{display:flex;align-items:center;justify-content:space-between;height:14px;margin:0 clamp(10px,4vw,40px) 26px}
+.download-card .eyebrow.eyebrow-lineas .status-dot,.download-card .eyebrow.eyebrow-lineas #download-eyebrow{display:none}
+.download-card .eyebrow.eyebrow-lineas::before,.download-card .eyebrow.eyebrow-lineas::after{content:"";flex:0 0 clamp(70px,20vw,140px);height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#6a3df0)}
+.download-card .eyebrow.eyebrow-lineas::after{background:linear-gradient(270deg,transparent,#6a3df0)}

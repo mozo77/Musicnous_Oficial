@@ -174,12 +174,16 @@
         ? "La versión oficial para Android, sin anuncios, ya está lista para instalar."
         : BRAND + " prepara su lanzamiento para Android. Vuelve pronto para descargar la versión oficial.";
 
-      if (el.eyebrow) el.eyebrow.textContent = available ? "YA DISPONIBLE" : launched ? "LANZAMIENTO OFICIAL" : "PRÓXIMAMENTE";
+      // Con la versión publicada la tarjeta va limpia: solo las dos líneas decorativas arriba (sin texto "YA DISPONIBLE").
+      if (el.eyebrow) {
+        el.eyebrow.textContent = available ? "" : launched ? "LANZAMIENTO OFICIAL" : "PRÓXIMAMENTE";
+        if (el.eyebrow.parentElement) el.eyebrow.parentElement.classList.toggle("eyebrow-lineas", !!available);
+      }
       if (el.countdown) el.countdown.hidden = available || !Number.isFinite(launchTime);
       if (el.note) el.note.hidden = available || launched;
 
       if (el.launch) {
-        el.launch.hidden = !(available || launched);
+        el.launch.hidden = available || !launched; // con la versión publicada no se muestra el recuadro "ya está disponible"
         if (available) {
           el.launchTitle.innerHTML = "¡" + BRAND + " ya está disponible!";
           el.launchText.textContent = "Descarga la versión oficial para Android.";
