@@ -318,6 +318,17 @@
       });
     }
 
+    // Botón grande de la portada: mismo comportamiento que el "Descargas" de arriba.
+    const heroDownload = $("hero-download");
+    if (heroDownload) {
+      heroDownload.addEventListener("click", function (event) {
+        if (state.release && state.release.state === "available") {
+          event.preventDefault();
+          startDownload(false);
+        }
+      });
+    }
+
     if (el.secureButton) {
       el.secureButton.addEventListener("click", function () {
         if (state.secured) return;
